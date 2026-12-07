@@ -19,7 +19,7 @@ A buy-and-sell site for cars and bikes in Pakistan. It is a static site (HTML, C
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor → New query**, paste the contents of `supabase/schema.sql`, and click **Run**.
-3. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key.
+3. Copy your **Project URL** (Project Settings → Data API) and your public key (Project Settings → API Keys): either the **publishable** key (`sb_publishable_...`) or, under the *Legacy API Keys* tab, the **anon public** key (`eyJ...`). Never use the secret / `service_role` key.
 
 ## 2. Deploy on Vercel
 

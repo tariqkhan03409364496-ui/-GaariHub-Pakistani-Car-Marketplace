@@ -36,7 +36,9 @@ dbFetch("listings",{method:"POST",headers:{"Prefer":"return=representation"},bod
 function toggleTheme(){var r=document.documentElement,dark=getComputedStyle(r).colorScheme==="dark";r.setAttribute("data-theme",dark?"light":"dark")}
 // ===== Supabase =====
 var DB=typeof SUPABASE_URL==="string"&&SUPABASE_URL&&typeof SUPABASE_ANON_KEY==="string"&&SUPABASE_ANON_KEY;
-function dbFetch(path,opt){opt=opt||{};var h={"apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json"};
+function dbFetch(path,opt){opt=opt||{};var h={"apikey":SUPABASE_ANON_KEY,"Content-Type":"application/json"};
+// Legacy anon keys are JWTs (eyJ...) and also go in Authorization; new sb_publishable_ keys go in apikey only.
+if(/^eyJ/.test(SUPABASE_ANON_KEY))h["Authorization"]="Bearer "+SUPABASE_ANON_KEY;
 for(var k in opt.headers||{})h[k]=opt.headers[k];
 return fetch(SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1/"+path,{method:opt.method||"GET",headers:h,body:opt.body}).then(function(r){
 return r.json().catch(function(){return null}).then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.hint))||("HTTP "+r.status));return j})})}
