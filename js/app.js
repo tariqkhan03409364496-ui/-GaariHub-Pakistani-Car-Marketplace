@@ -13,7 +13,7 @@ function render(){var mk=fMake.value,ct=fCity.value,mp=+fPrice.value,my=+fYear.v
 var r=D.filter(function(d){return d.type===type&&(!mk||d.make===mk)&&(!ct||d.city===ct)&&(!mp||d.price<=mp)&&(!my||d.year>=my)&&(!q||(d.make+" "+d.model).toLowerCase().indexOf(q)>-1)&&(!savedOnly||saved.indexOf(d.id)>-1)});
 var s=sort.value;r.sort(function(a,b){return s==="lo"?a.price-b.price:s==="hi"?b.price-a.price:s==="yr"?b.year-a.year:b.id-a.id});
 count.textContent=r.length+" "+(type==="car"?"cars":"bikes")+" found"+(savedOnly?" (saved)":"");
-grid.innerHTML=r.length?r.map(function(d,i){return'<div class="card" onclick="openD('+d.id+')"><span class="tag">'+(d.id>12?"NEW AD":d.year>=2022?"Like new":"Featured")+'</span><button class="heart'+(saved.indexOf(d.id)>-1?" on":"")+'" onclick="event.stopPropagation();fav('+d.id+')">♥</button><div class="img" style="background:'+d.col+'">'+(d.type==="car"?"🚘":"🏍️")+'</div><div class="b"><h3>'+esc(d.make+" "+d.model)+'</h3><div class="pr">'+pkr(d.price)+'</div><div class="mut">'+d.year+" • "+d.km.toLocaleString()+" km • "+esc(d.city)+'</div></div></div>'}).join(""):'<div class="empty">No listings match your search. Try changing the filters.</div>';
+grid.innerHTML=r.length?r.map(function(d,i){return'<div class="card" onclick="openD('+d.id+')"><span class="tag">'+(d.seller==="Individual seller"?"NEW AD":d.year>=2022?"Like new":"Featured")+'</span><button class="heart'+(saved.indexOf(d.id)>-1?" on":"")+'" onclick="event.stopPropagation();fav('+d.id+')">♥</button><div class="img" style="background:'+d.col+'">'+(d.type==="car"?"🚘":"🏍️")+'</div><div class="b"><h3>'+esc(d.make+" "+d.model)+'</h3><div class="pr">'+pkr(d.price)+'</div><div class="mut">'+d.year+" • "+d.km.toLocaleString()+" km • "+esc(d.city)+'</div></div></div>'}).join(""):'<div class="empty">No listings match your search. Try changing the filters.</div>';
 savedBtn.textContent="♥ Saved ("+saved.length+")"}
 function fav(id){var i=saved.indexOf(id);i>-1?saved.splice(i,1):saved.push(id);try{localStorage.setItem("gh_saved",JSON.stringify(saved))}catch(e){}render()}
 function toggleSaved(){savedOnly=!savedOnly;savedBtn.style.background=savedOnly?"#ffffff33":"";render()}
@@ -26,9 +26,23 @@ m1.classList.add("show");calc(d.price)}
 function calc(p){eOut.textContent="≈ PKR "+Math.round(emi(p,+eD.value||0,+eY.value||1,+eR.value||0)).toLocaleString()+" / month"}
 function openPost(){pErr.textContent="";m2.classList.add("show")}
 function closeM(){m1.classList.remove("show");m2.classList.remove("show")}
-function submitAd(){var mk=pMake.value.trim(),mo=pModel.value.trim(),y=+pYear.value,pr=+pPrice.value;
-if(!mk||!mo||y<1980||y>2027||pr<10000||!pPhone.value.trim()){pErr.textContent="Please fill make, model, year (1980–2027), price and phone.";return}
-D.push({id:D.length+1,type:pType.value,make:mk,model:mo,year:y,city:pCity.value,price:pr,km:+pKm.value||0,fuel:"Petrol",trans:"Manual",phone:pPhone.value.trim(),col:COLS[D.length%6],seller:"Individual seller"});
-closeM();setType(pType.value);sort.value="new";render();scrollTo({top:300,behavior:"smooth"})}
+function submitAd(){var mk=pMake.value.trim(),mo=pModel.value.trim(),y=+pYear.value,pr=+pPrice.value,ph=pPhone.value.trim();
+if(!mk||!mo||y<1980||y>2027||pr<10000||!ph){pErr.textContent="Please fill make, model, year (1980–2027), price and phone.";return}
+var ad={type:pType.value,make:mk.slice(0,40),model:mo.slice(0,60),year:y,city:pCity.value,price:pr,km:Math.max(0,+pKm.value||0),fuel:"Petrol",trans:"Manual",phone:ph.slice(0,20),seller:"Individual seller"};
+function done(row){D.push(toListing(row));closeM();setType(ad.type);sort.value="new";render();scrollTo({top:300,behavior:"smooth"})}
+if(!DB){ad.id=D.reduce(function(m,d){return Math.max(m,d.id)},0)+1;done(ad);return}
+pErr.textContent="Publishing…";
+dbFetch("listings",{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify(ad)}).then(function(rows){done(rows[0])}).catch(function(e){pErr.textContent="Could not publish the ad: "+e.message})}
 function toggleTheme(){var r=document.documentElement,dark=getComputedStyle(r).colorScheme==="dark";r.setAttribute("data-theme",dark?"light":"dark")}
-fill();render();
+// ===== Supabase =====
+var DB=typeof SUPABASE_URL==="string"&&SUPABASE_URL&&typeof SUPABASE_ANON_KEY==="string"&&SUPABASE_ANON_KEY;
+function dbFetch(path,opt){opt=opt||{};var h={"apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json"};
+for(var k in opt.headers||{})h[k]=opt.headers[k];
+return fetch(SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1/"+path,{method:opt.method||"GET",headers:h,body:opt.body}).then(function(r){
+return r.json().catch(function(){return null}).then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.hint))||("HTTP "+r.status));return j})})}
+function toListing(r){return{id:+r.id,type:r.type,make:r.make,model:r.model,year:+r.year,city:r.city,price:+r.price,km:+r.km||0,fuel:r.fuel||"Petrol",trans:r.trans||"Manual",phone:r.phone,col:COLS[(+r.id||0)%COLS.length],seller:r.seller||"Individual seller"}}
+function loadListings(){if(!DB)return;count.textContent="Loading listings…";
+dbFetch("listings?select=*&order=id.desc&limit=1000").then(function(rows){D=rows.map(toListing);
+var f=document.querySelector("footer");if(f)f.textContent="© 2026 GaariHub – buy & sell cars in Pakistan.";fill();render()})
+.catch(function(e){console.error("Supabase load failed:",e);count.textContent="Could not reach the database – showing sample listings."})}
+fill();render();loadListings();
