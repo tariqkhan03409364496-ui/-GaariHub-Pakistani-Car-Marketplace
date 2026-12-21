@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoNest Search Practice</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 0; color: #222; background: #f5f7fb; }
+    header { background: #1a2a6b; color: #fff; padding: 14px 20px; }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 4px 0 0 0; font-size: 13px; color: #d7def5; }
+    main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; background: #fff; padding: 14px; border: 1px solid #ccc; }
+    .filters label { display: flex; flex-direction: column; font-size: 14px; }
+    .filters select { padding: 6px; min-width: 150px; }
+    button { background: #c89a2d; color: #1a2a6b; border: 0; padding: 8px 16px; font-weight: bold; cursor: pointer; }
+    #count { margin: 12px 0; color: #444; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .card { background: #fff; border: 1px solid #ccc; padding: 12px; }
+    .card h2 { font-size: 17px; margin: 0 0 6px 0; color: #1a2a6b; }
+    .card p { margin: 4px 0; font-size: 14px; }
+    .price { font-weight: bold; color: #0a6b2a; }
+    .badge { display: inline-block; font-size: 12px; padding: 2px 6px; background: #e9f2fb; color: #1a2a6b; }
+    .detail { background: #fff; border: 1px solid #c89a2d; padding: 14px; margin-top: 16px; }
+    .detail:empty { display: none; }
+    .empty { color: #a00; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AutoNest Search Practice</h1>
+    <p>A practice copy of the search idea. Not the AutoNest website. Sample data only.</p>
+  </header>
+  <main>
+    <div class="filters">
+      <label>Make
+        <select id="make"><option value="">Any make</option></select>
+      </label>
+      <label>City
+        <select id="city"><option value="">All cities</option></select>
+      </label>
+      <label>Min price (PKR lacs)
+        <select id="minPrice"><option value="">Any</option><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select>
+      </label>
+      <label>Max price (PKR lacs)
+        <select id="maxPrice"><option value="">Any</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option><option>100</option></select>
+      </label>
+      <button id="apply" type="button">Apply</button>
+    </div>
+    <p id="count"></p>
+    <section class="grid" id="results"></section>
+    <section class="detail" id="detail"></section>
+  </main>
+  <script>
+    const cars = [
+      { id: 1, make: "Suzuki", model: "Alto", year: 2019, city: "Islamabad", price: 14.5, condition: "Used", km: 52000 },
+      { id: 2, make: "Suzuki", model: "Cultus", year: 2018, city: "Lahore", price: 19.0, condition: "Used", km: 61000 },
+      { id: 3, make: "Toyota", model: "Corolla GLI", year: 2016, city: "Karachi", price: 38.0, condition: "Used", km: 98000 },
+      { id: 4, make: "Toyota", model: "Yaris", year: 2020, city: "Islamabad", price: 42.5, condition: "Used", km: 33000 },
+      { id: 5, make: "Honda", model: "Civic", year: 2015, city: "Rawalpindi", price: 34.0, condition: "Used", km: 110000 },
+      { id: 6, make: "Honda", model: "City", year: 2023, city: "Lahore", price: 27.5, condition: "New", km: 0 },
+      { id: 7, make: "Hyundai", model: "Tucson", year: 2019, city: "Karachi", price: 55.0, condition: "Used", km: 58000 },
+      { id: 8, make: "KIA", model: "Sportage", year: 2024, city: "Lahore", price: 62.0, condition: "New", km: 0 },
+      { id: 9, make: "Suzuki", model: "Wagon R", year: 2017, city: "Faisalabad", price: 16.0, condition: "Used", km: 84000 },
+      { id: 10, make: "Toyota", model: "Prius", year: 2014, city: "Islamabad", price: 29.0, condition: "Used", km: 120000 }
+    ];
+
+    const makeSel = document.getElementById("make");
+    const citySel = document.getElementById("city");
+    const results = document.getElementById("results");
+    const count = document.getElementById("count");
+    const detail = document.getElementById("detail");
+
+    [...new Set(cars.map(c => c.make))].sort().forEach(m => makeSel.add(new Option(m, m)));
+    [...new Set(cars.map(c => c.city))].sort().forEach(c => citySel.add(new Option(c, c)));
+
+    function render(list) {
+      results.innerHTML = "";
+      detail.innerHTML = "";
+      if (list.length === 0) {
+        count.innerHTML = '<span class="empty">No cars match these filters.</span>';
+        return;
+      }
+      count.textContent = list.length + " car(s) found";
+      list.forEach(c => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `<h2>${c.make} ${c.model}</h2>
+          <p><span class="badge">${c.condition}</span> ${c.year} · ${c.city}</p>
+          <p class="price">PKR ${c.price} lacs</p>
+          <p>${c.km.toLocaleString()} km</p>
+          <button type="button" data-id="${c.id}">View details</button>`;
+        results.appendChild(card);
+      });
+    }
+
+    function applyFilters() {
+      const make = makeSel.value;
+      const city = citySel.value;
+      const min = parseFloat(document.getElementById("minPrice").value);
+      const max = parseFloat(document.getElementById("maxPrice").value);
+      render(cars.filter(c =>
+        (make === "" || c.make === make) &&
+        (city === "" || c.city === city) &&
+        (isNaN(min) || c.price >= min) &&
+        (isNaN(max) || c.price <= max)));
+    }
+
+    function showDetail(id) {
+      const c = cars.find(x => x.id === id);
+      detail.innerHTML = `<h2>${c.make} ${c.model} (${c.year})</h2>
+        <p>${c.condition} · ${c.city} · PKR ${c.price} lacs · ${c.km.toLocaleString()} km</p>
+        <p><button type="button" id="contact">Contact seller</button> (not connected in this practice page)</p>`;
+    }
+
+    document.getElementById("apply").addEventListener("click", applyFilters);
+    results.addEventListener("click", e => {
+      if (e.target.dataset.id) showDetail(Number(e.target.dataset.id));
+    });
+    render(cars);
+  </script>
+</body>
+</html>
