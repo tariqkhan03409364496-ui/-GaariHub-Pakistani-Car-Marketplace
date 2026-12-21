@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 9 - CSS II Box Model &amp; Page Layout - [Your Name]</title>
+  <link rel="stylesheet" href="Lab9_Solution.css">
+</head>
+<body>
+
+  <!-- Task 2: navigation bar, placed just above the h1 -->
+  <nav>
+    <a href="#profile">Profile</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <h1>[Your Name]</h1>
+  <p class="student-info">Roll Number: [Reg No] · CSL 114 · Lab 9</p>
+
+  <h2 id="profile">Profile</h2>
+  <img src="Lab9_Photo.png" alt="Profile photo" width="160">
+  <p>I am a Computer Science student at Bahria University Islamabad. This page
+     is built with HTML for structure and CSS for layout, spacing and colour.</p>
+
+  <!-- Task 4: two blocks side by side -->
+  <h2 id="skills">Skills</h2>
+  <div class="columns">
+    <div class="column">
+      <ul>
+        <li>HTML5</li>
+        <li>CSS3 (box model, flexbox)</li>
+        <li>Microsoft Office</li>
+        <li>Problem solving</li>
+      </ul>
+    </div>
+    <div class="column">
+      <table>
+        <tr><th>Skill</th><th>Level</th></tr>
+        <tr><td>HTML</td><td>Intermediate</td></tr>
+        <tr><td>CSS</td><td>Beginner+</td></tr>
+        <tr><td>Office</td><td>Advanced</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h2 id="contact">Contact</h2>
+  <p>Email: your.email@example.com</p>
+  <p>Campus: Bahria University Islamabad</p>
+
+  <!-- Task 5: footer just before </body> -->
+  <footer>
+    <p>[Your Name] · CSL 114 · Bahria University Islamabad</p>
+  </footer>
+
+</body>
+</html>
