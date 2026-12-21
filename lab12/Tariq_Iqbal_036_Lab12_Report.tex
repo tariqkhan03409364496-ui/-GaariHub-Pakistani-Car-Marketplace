@@ -1,0 +1,91 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{GaariHub Car Finder: A Filterable Used-Car Listing Page}
+\author{Tariq Iqbal \\ Roll Number 036 \\ CSL 114 Introduction to ICT Lab \\ Bahria University Islamabad}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+Buyers of used cars in Pakistani cities have to open many separate listings to
+compare cars by make, model, year and price. This project builds a single page
+that lists cars together and lets the buyer narrow them down by make and maximum
+price. The proposal for this project was written in Lab 11.
+
+\section{Objectives}
+\begin{enumerate}
+  \item Show at least 10 cars, each with make, model, year, price and city.
+  \item Filter the list by make and maximum price when the user clicks Apply.
+  \item Show a detail view for one selected car with a contact button.
+  \item Keep the page readable on phone and desktop widths.
+\end{enumerate}
+
+\section{Tools}
+The page is written in HTML5 for structure, CSS3 with Flexbox and Grid for layout,
+and plain JavaScript for filtering and the detail view. The results were checked
+in Chromium with an automated browser script. This report was typeset in LaTeX.
+
+\section{Design and Implementation}
+The car data is a JavaScript array of 10 sample records. Makes are added to the
+dropdown automatically from that array. The Apply button runs a filter that keeps
+cars whose make matches the selection and whose price is at or below the maximum.
+When no car matches, the page shows a message instead of an empty list. Clicking
+View details shows the selected car below the list. Figure~\ref{fig:finder} shows
+the finished page.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figure.png}
+  \caption{The GaariHub Car Finder page with all 10 cars listed and the filters at the top.}
+  \label{fig:finder}
+\end{figure}
+
+\section{Results}
+Table~\ref{tab:results} records each test run in the browser. Every filter returned
+the number of cars expected from the sample data.
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{llr}
+    \toprule
+    Test & Filter applied & Cars shown \\
+    \midrule
+    Initial page load       & None                  & 10 \\
+    Make = Toyota           & Make only             & 3 \\
+    Maximum price 20 lakh   & Price only            & 3 \\
+    Make = Honda, max 20    & Make and price        & 0 (message shown) \\
+    View details, Yaris     & Detail view opened    & Correct car \\
+    \bottomrule
+  \end{tabular}
+  \caption{Browser test results for the car finder.}
+  \label{tab:results}
+\end{table}
+
+Table~\ref{tab:results} shows that the filters work alone and together. The
+Honda test returned no cars, and the page showed the no-match message as designed.
+
+\section{Conclusion}
+The project meets the four objectives from the proposal for the sample data. The
+main limit is that the car data is fixed in the page and no seller can add cars.
+A future version could load the list from a server.
+
+\begin{thebibliography}{9}
+  \bibitem{mdnhtml}
+  Mozilla Developer Network.
+  \emph{HTML: HyperText Markup Language}, 2026.
+  \url{https://developer.mozilla.org/en-US/docs/Web/HTML}
+
+  \bibitem{mdnflex}
+  Mozilla Developer Network.
+  \emph{CSS Flexible Box Layout}, 2026.
+  \url{https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout}
+\end{thebibliography}
+
+\end{document}

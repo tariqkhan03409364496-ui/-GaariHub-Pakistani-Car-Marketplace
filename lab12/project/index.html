@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GaariHub Car Finder</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 0; color: #222; background: #f5f7fb; }
+    header { background: #1a2a6b; color: #fff; padding: 14px 20px; }
+    header h1 { margin: 0; font-size: 22px; }
+    main { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; background: #fff; padding: 14px; border: 1px solid #ccc; }
+    .filters label { display: flex; flex-direction: column; font-size: 14px; }
+    .filters select, .filters input { padding: 6px; min-width: 160px; }
+    button { background: #c89a2d; color: #1a2a6b; border: 0; padding: 8px 16px; font-weight: bold; cursor: pointer; }
+    #count { margin: 12px 0; color: #444; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+    .card { background: #fff; border: 1px solid #ccc; padding: 12px; }
+    .card h2 { font-size: 17px; margin: 0 0 6px 0; color: #1a2a6b; }
+    .card p { margin: 4px 0; font-size: 14px; }
+    .price { font-weight: bold; color: #0a6b2a; }
+    .detail { background: #fff; border: 1px solid #c89a2d; padding: 14px; margin-top: 16px; }
+    .detail:empty { display: none; }
+    .empty { color: #a00; }
+  </style>
+</head>
+<body>
+  <header><h1>GaariHub Car Finder</h1></header>
+  <main>
+    <div class="filters">
+      <label>Make
+        <select id="make"><option value="">All makes</option></select>
+      </label>
+      <label>Maximum price (PKR lakh)
+        <input id="maxPrice" type="number" min="0" step="0.5" placeholder="e.g. 30">
+      </label>
+      <button id="apply">Apply</button>
+    </div>
+    <p id="count"></p>
+    <section class="grid" id="results"></section>
+    <section class="detail" id="detail"></section>
+  </main>
+  <script>
+    const cars = [
+      { id: 1, make: "Suzuki", model: "Alto", year: 2019, price: 14.5, city: "Islamabad", km: 52000, fuel: "Petrol" },
+      { id: 2, make: "Suzuki", model: "Cultus", year: 2018, price: 19.0, city: "Lahore", km: 61000, fuel: "Petrol" },
+      { id: 3, make: "Toyota", model: "Corolla GLI", year: 2016, price: 38.0, city: "Karachi", km: 98000, fuel: "Petrol" },
+      { id: 4, make: "Toyota", model: "Yaris", year: 2020, price: 42.5, city: "Islamabad", km: 33000, fuel: "Petrol" },
+      { id: 5, make: "Honda", model: "Civic", year: 2015, price: 34.0, city: "Rawalpindi", km: 110000, fuel: "Petrol" },
+      { id: 6, make: "Honda", model: "City", year: 2017, price: 27.5, city: "Lahore", km: 76000, fuel: "Petrol" },
+      { id: 7, make: "Hyundai", model: "Tucson", year: 2019, price: 55.0, city: "Karachi", km: 58000, fuel: "Petrol" },
+      { id: 8, make: "KIA", model: "Sportage", year: 2020, price: 62.0, city: "Lahore", km: 40000, fuel: "Petrol" },
+      { id: 9, make: "Suzuki", model: "Wagon R", year: 2017, price: 16.0, city: "Faisalabad", km: 84000, fuel: "Petrol" },
+      { id: 10, make: "Toyota", model: "Prius", year: 2014, price: 29.0, city: "Islamabad", km: 120000, fuel: "Hybrid" }
+    ];
+
+    const makeSelect = document.getElementById("make");
+    const results = document.getElementById("results");
+    const count = document.getElementById("count");
+    const detail = document.getElementById("detail");
+
+    [...new Set(cars.map(c => c.make))].sort().forEach(m => {
+      const o = document.createElement("option");
+      o.value = m; o.textContent = m; makeSelect.appendChild(o);
+    });
+
+    function render(list) {
+      results.innerHTML = "";
+      if (list.length === 0) {
+        count.innerHTML = '<span class="empty">No cars match these filters.</span>';
+        return;
+      }
+      count.textContent = list.length + " car(s) found";
+      list.forEach(c => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.dataset.id = c.id;
+        card.innerHTML = `<h2>${c.make} ${c.model}</h2>
+          <p>${c.year} · ${c.city}</p>
+          <p class="price">PKR ${c.price} lakh</p>
+          <p>${c.km.toLocaleString()} km · ${c.fuel}</p>
+          <button type="button" data-id="${c.id}">View details</button>`;
+        results.appendChild(card);
+      });
+    }
+
+    function applyFilters() {
+      const make = makeSelect.value;
+      const max = parseFloat(document.getElementById("maxPrice").value);
+      const list = cars.filter(c =>
+        (make === "" || c.make === make) &&
+        (isNaN(max) || c.price <= max));
+      render(list);
+      detail.innerHTML = "";
+    }
+
+    function showDetail(id) {
+      const c = cars.find(x => x.id === id);
+      detail.innerHTML = `<h2>${c.make} ${c.model} (${c.year})</h2>
+        <p>City: ${c.city} · Price: PKR ${c.price} lakh · Mileage: ${c.km.toLocaleString()} km · Fuel: ${c.fuel}</p>
+        <p><button type="button" id="contact">Contact seller</button></p>`;
+    }
+
+    document.getElementById("apply").addEventListener("click", applyFilters);
+    results.addEventListener("click", e => {
+      if (e.target.dataset.id) showDetail(Number(e.target.dataset.id));
+    });
+    render(cars);
+  </script>
+</body>
+</html>

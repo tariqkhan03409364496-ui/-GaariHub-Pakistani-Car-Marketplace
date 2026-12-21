@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[margin=1in]{geometry}
+
+\title{Exercise 2: Mathematics and a Figure}
+\author{Tariq Iqbal \\ Roll Number 036}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Inline Mathematics}
+The Pythagorean relation $a^2 + b^2 = c^2$ holds for every right-angled triangle.
+
+\section{Displayed Equation}
+A car's price after a fixed yearly depreciation rate $r$ over $t$ years is
+\begin{equation}
+  P(t) = P_0 \left(1 - r\right)^{t}
+  \label{eq:depreciation}
+\end{equation}
+where $P_0$ is the starting price. Equation~\ref{eq:depreciation} shows the rule.
+
+\section{A Figure}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figure.png}
+  \caption{Screenshot of the GaariHub Car Finder project page.}
+  \label{fig:finder}
+\end{figure}
+Figure~\ref{fig:finder} shows the project page used in the report.
+
+\end{document}
