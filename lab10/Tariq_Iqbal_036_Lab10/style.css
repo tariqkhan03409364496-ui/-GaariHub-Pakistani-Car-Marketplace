@@ -1,0 +1,96 @@
+/* ---------- Base ---------- */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #222222;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 16px 16px 16px;
+}
+
+/* ---------- Task 1: padding, margin, line-height ---------- */
+h1 {
+  color: #1a2a6b;
+  margin: 24px 0 4px 0;
+}
+
+.student-info {
+  color: #666666;
+  font-size: 14px;
+  margin-top: 0;
+}
+
+h2 {
+  color: #1a2a6b;
+  padding: 6px 10px;
+  background-color: #e9f2fb;
+  margin: 32px 0 12px 0;
+}
+
+p {
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+
+/* ---------- Task 2 & 3: navigation bar ---------- */
+nav {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  background-color: #1a2a6b;
+  padding: 12px;
+}
+
+nav a {
+  color: #ffffff;
+  text-decoration: none;
+  padding: 6px 12px;
+}
+
+nav a:hover {
+  background-color: #c89a2d;
+  color: #1a2a6b;
+}
+
+/* ---------- Task 4: two columns ---------- */
+.columns {
+  display: flex;
+  gap: 24px;
+}
+
+.column {
+  flex: 1;
+  border: 1px solid #cccccc;
+  padding: 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 6px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+th {
+  background-color: #e9f2fb;
+}
+
+/* ---------- Task 5: footer ---------- */
+footer {
+  border-top: 2px solid #c89a2d;
+  margin-top: 36px;
+  padding-top: 12px;
+  text-align: center;
+  font-size: 14px;
+  color: #666666;
+}
+
+/* ---------- Lab 10: active page in the nav ---------- */
+nav a.active {
+  background-color: #c89a2d;
+  color: #1a2a6b;
+  font-weight: bold;
+}
