@@ -1,0 +1,33 @@
+My first ICT Lab project is live: AutoNest, a car marketplace for Pakistan 🚗
+
+Buying a used car here can be slow and risky. Ads are spread across Facebook groups and WhatsApp, and it is hard to know which ones are real. I wanted one simple place to buy and sell cars.
+
+What you can do
+• Search by make, city and budget
+• Compare up to 3 cars side by side
+• Save the cars you like
+• Post your own ad for free
+
+How it is built
+• Frontend: Next.js, React, TypeScript
+• Design: Tailwind CSS
+• Backend: Supabase
+• Hosting: Vercel and GitHub
+
+What I learned
+• Designing a database
+• Keeping user data safe
+• Fixing a login bug my friend found
+• Putting a real website online
+
+I used AI (Claude) as my coding assistant, and learning to plan, test and debug with it was a big part of the journey.
+
+Most of the cars are demo ads for now. Next step: JazzCash and Easypaisa payments.
+
+Try it: https://autonest-pk.vercel.app
+
+Thank you [Sir's name] for the guidance in ICT Lab at [University name].
+
+What should I improve? Tell me in the comments.
+
+#WebDevelopment #NextJS #Supabase #StudentProject #Pakistan
